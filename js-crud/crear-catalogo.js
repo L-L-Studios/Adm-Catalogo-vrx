@@ -1,489 +1,153 @@
-// ============================
-//  VARIABLES / REFERENCIAS
-// ============================
-let modal = new bootstrap.Modal(document.getElementById("modalCamisa"));
-let imagenesActuales = [];
-let imagenesNuevas = [];
+import { doc, addDoc, updateDoc, deleteDoc, collection, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { db, protegerPagina, subirImagen, listarCamisas, reconstruirIndice } from "../js/firebase.js";
 
-let coloresSeleccionados = [];
-let tallasSeleccionadas = new Set();
-let editandoID = null;
+const $ = id => document.getElementById(id);
+const modal = new bootstrap.Modal($("modalCamisa"));
+let camisas = [], actuales = [], nuevas = [], colores = [], editandoID = null;
+const tallas = new Set();
+const aviso = text => Swal.fire({ icon: "warning", title: "Aviso", text });
 
+function pintarTallas() {
+  document.querySelectorAll(".talla").forEach(t => t.classList.toggle("active", tallas.has(t.dataset.talla)));
+}
+document.querySelectorAll(".talla").forEach(t => t.addEventListener("click", () => {
+  const v = t.dataset.talla;
+  tallas.has(v) ? tallas.delete(v) : tallas.add(v);
+  pintarTallas();
+}));
 
-// ============================
-//  UTILIDADES UI
-// ============================
-function abrirModalCrear() {
-  resetForm();
-  editandoID = null;
-
-  document.getElementById("modalTitle").textContent = "Nueva Camisa";
-  document.getElementById("modalSubtitle").textContent =
-    "Completa todos los campos para agregar una nueva camisa";
-
-  cargarIdsMotor();
-  cargarCategorias();
-
-  modal.show();
+function pintarColores() {
+  $("colores").replaceChildren(...colores.map((c, i) => {
+    const d = document.createElement("div");
+    d.className = "color-item";
+    d.style.background = c.hex;
+    d.title = c.name;
+    d.onclick = () => { colores.splice(i, 1); pintarColores(); };
+    return d;
+  }));
 }
 
-function resetForm() {
-  document.getElementById("formCamisa").reset();
-  document.getElementById("preview").innerHTML = "";
-  document.getElementById("colores").innerHTML = "";
-
-  imagenesSeleccionadas = [];
-  coloresSeleccionados = [];
-  tallasSeleccionadas.clear();
-
-  document.querySelectorAll(".talla").forEach(t => t.classList.remove("active"));
-}
-
-async function ver(id) {
-  const { data } = await supabase
-    .from("catalogo_camisas")
-    .select("*")
-    .eq("id", id)
-    .single();
-
-  document.getElementById("verTitulo").textContent = data.titulo;
-  document.getElementById("verCategoria").textContent = data.categoria;
-  document.getElementById("verPrecio").textContent = data.precio;
-  document.getElementById("verDescripcion").textContent = data.descripcion || "";
-
-  document.getElementById("verTallas").textContent =
-    (data.tallas || []).join(", ") || "—";
-
-  // imágenes
-  const contImg = document.getElementById("verImagenes");
-  contImg.innerHTML = "";
-  (data.imagenes || []).forEach(src => {
-    contImg.innerHTML += `<img src="${src}" class="preview-img">`;
-  });
-
-  // colores
-  const contCol = document.getElementById("verColores");
-  contCol.innerHTML = "";
-  (data.colores || []).forEach(c => {
-    contCol.innerHTML += `
-      <div class="color-item" title="${c.name}" style="background:${c.hex}"></div>
-    `;
-  });
-
-  new bootstrap.Modal(document.getElementById("modalVer")).show();
-}
-
-
-// ============================
-//  CARGAR IDS (tabla motor)
-// ============================
-async function cargarIdsMotor() {
-  try {
-    const { data } = await supabase.from("motor").select("id");
-    const sel = document.getElementById("selectId");
-
-    sel.innerHTML = `<option value="">— seleccionar —</option>`;
-    data?.forEach(m => {
-      const op = document.createElement("option");
-      op.value = m.id;
-      op.textContent = m.id;
-      sel.appendChild(op);
-    });
-
-  } catch (e) {
-    //console.warn("Tabla motor no existe todavía");
-  }
-}
-
-
-// ============================
-//  CATEGORÍAS
-// ============================
-async function cargarCategorias() {
-  const { data } = await supabase
-    .from("catalogo_camisas")
-    .select("categoria");
-
-  const sel = document.getElementById("selectCategoria");
-  sel.innerHTML = `<option value="">— seleccionar —</option>`;
-
-  const unicas = [...new Set(data?.map(r => r.categoria))];
-
-  unicas.forEach(c => {
-    const op = document.createElement("option");
-    op.value = c;
-    op.textContent = c;
-    sel.appendChild(op);
-  });
-}
-
-function agregarCategoria() {
-  const valor = document.getElementById("categoria").value.trim();
-  if (!valor) alerta("Escribe una categoría nueva o selecciona una existente");
-}
-
-
-// ============================
-//  TALLAS
-// ============================
-document.addEventListener("DOMContentLoaded", () => {
-  document.querySelectorAll(".talla").forEach(talla => {
-    talla.addEventListener("click", () => {
-      const value = talla.dataset.talla;
-
-      if (tallasSeleccionadas.has(value)) {
-        tallasSeleccionadas.delete(value);
-        talla.classList.remove("active");
-      } else {
-        tallasSeleccionadas.add(value);
-        talla.classList.add("active");
-      }
-    });
-  });
-});
-
-
-
-// ============================
-//  COLORES
-// ============================
-function addColor() {
-  const hex = document.getElementById("colorPicker").value;
-  const name = document.getElementById("colorName").value.trim();
-
-  if (!name) return alerta("Debes escribir el nombre del color");
-  if (coloresSeleccionados.length >= 6)
-    return alerta("Máximo 6 colores permitidos");
-
-  coloresSeleccionados.push({ name, hex });
-  renderColores();
-  document.getElementById("colorName").value = "";
-}
-
-function renderColores() {
-  const cont = document.getElementById("colores");
-  cont.innerHTML = "";
-
-  coloresSeleccionados.forEach((c, i) => {
-    const div = document.createElement("div");
-    div.className = "color-item";
-    div.style.background = c.hex;
-    div.title = c.name;
-
-    div.onclick = () => {
-      coloresSeleccionados.splice(i, 1);
-      renderColores();
-    };
-
-    cont.appendChild(div);
-  });
-}
-
-
-// ============================
-//  IMÁGENES
-// ============================
-document.getElementById("btnAddImage").onclick = () =>
-  document.getElementById("imagenes").click();
-
-document.getElementById("imagenes").addEventListener("change", e => {
-  const files = Array.from(e.target.files);
-
-  if (imagenesActuales.length + imagenesNuevas.length + files.length > 6)
-    return alerta("Solo puedes subir máximo 6 imágenes");
-
-  imagenesNuevas.push(...files);
-  renderPreview();
-});
-
-
-function renderPreview() {
-  const preview = document.getElementById("preview");
-  preview.innerHTML = "";
-
-  // 🔹 imágenes ya guardadas
-  imagenesActuales.forEach((src, i) => {
+function pintarImagenes() {
+  const mini = (src, lista, i) => {
     const img = document.createElement("img");
     img.src = src;
     img.className = "preview-img";
-    img.onclick = () => {
-      imagenesActuales.splice(i, 1);
-      renderPreview();
-    };
-    preview.appendChild(img);
-  });
-
-  // 🔹 imágenes nuevas
-  imagenesNuevas.forEach((file, i) => {
-    const img = document.createElement("img");
-    img.src = URL.createObjectURL(file);
-    img.className = "preview-img";
-    img.onclick = () => {
-      imagenesNuevas.splice(i, 1);
-      renderPreview();
-    };
-    preview.appendChild(img);
-  });
-}
-
-
-
-// ============================
-//  SUBIR IMÁGENES AL STORAGE
-// ============================
-async function subirImagenesStorage(id) {
-  const rutas = [];
-
-    for (let i = 0; i < imagenesNuevas.length; i++) {
-    const file = imagenesNuevas[i];
-    const path = `${id}/${Date.now()}-${file.name}`;
-
-    const { error } = await supabase
-      .storage.from("catalogo_camisas")
-      .upload(path, file);
-
-    if (error) throw error;
-
-    const { data } = supabase
-      .storage.from("catalogo_camisas")
-      .getPublicUrl(path);
-
-    rutas.push(data.publicUrl);
-  }
-
-  return rutas;
-}
-
-
-// ============================
-//  GUARDAR (CREAR / EDITAR)
-// ============================
-document.getElementById("formCamisa").addEventListener("submit", async e => {
-  e.preventDefault();
-
-  const titulo = document.getElementById("titulo").value.trim();
-  const categoria = document.getElementById("categoria").value.trim();
-  const precio = parseFloat(document.getElementById("precio").value || 0);
-  const descripcion = document.getElementById("descripcion").value.trim();
-
-  if (!titulo || !categoria)
-    return alerta("Completa los campos obligatorios");
-
-  // 👉 ID ÚNICO RANDOM SOLO AL CREAR
-  const id = editandoID || crypto.randomUUID();
-
-    let imagenes = [...imagenesActuales];
-
-    if (imagenesNuevas.length) {
-    const nuevas = await subirImagenesStorage(id);
-    imagenes = [...imagenesActuales, ...nuevas];
-    }
-
-  const payload = {
-    id,
-    titulo,
-    categoria,
-    precio,
-    descripcion,
-    imagenes,
-    tallas: Array.from(tallasSeleccionadas),
-    colores: coloresSeleccionados
+    img.onclick = () => { lista.splice(i, 1); pintarImagenes(); };
+    return img;
   };
+  $("preview").replaceChildren(
+    ...actuales.map((u, i) => mini(u, actuales, i)),
+    ...nuevas.map((f, i) => mini(URL.createObjectURL(f), nuevas, i)));
+}
 
-  let resp;
+function abrir(c) {
+  $("formCamisa").reset();
+  editandoID = c?.id || null;
+  actuales = [...(c?.imagenes || [])];
+  nuevas = [];
+  colores = [...(c?.colores || [])];
+  tallas.clear();
+  (c?.tallas || []).forEach(t => tallas.add(t));
+  for (const k of ["titulo", "categoria", "precio", "descripcion"]) $(k).value = c?.[k] ?? "";
+  $("modalTitle").textContent = c ? "Editar Camisa" : "Nueva Camisa";
+  const cats = [...new Set(camisas.map(x => x.categoria))];
+  $("selectCategoria").replaceChildren(new Option("— seleccionar —", ""), ...cats.map(x => new Option(x, x)));
+  pintarTallas(); pintarColores(); pintarImagenes();
+  modal.show();
+}
 
-  if (editandoID) {
-    resp = await supabase
-      .from("catalogo_camisas")
-      .update(payload)
-      .eq("id", editandoID);
-  } else {
-    resp = await supabase.from("catalogo_camisas").insert([payload]);
-  }
-
-  if (resp.error)
-    return alerta("Error guardando: " + resp.error.message);
-
-  await Swal.fire({
-    icon: "success",
-    title: "Guardado correctamente",
-    timer: 1200,
-    showConfirmButton: false
-  });
-
-  cargarTabla();
-  modal.hide();
-});
-
-
-// ============================
-//  TABLA
-// ============================
-// Busca la función cargarTabla() y modifícala:
 async function cargarTabla() {
-    const { data } = await supabase
-        .from("catalogo_camisas")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-    // Disparar evento para la paginación
-    const event = new CustomEvent('catalogo-datos-cargados', { detail: data || [] });
-    window.dispatchEvent(event);
-    
-    // También actualizar directamente si la paginación ya está cargada
-    if (typeof actualizarDatosPaginacion === 'function') {
-        actualizarDatosPaginacion(data || []);
-    }
+  camisas = await listarCamisas();
+  actualizarDatosPaginacion(camisas);
+  if ($("filtro").value) aplicarFiltroPaginacion($("filtro").value);
 }
 
-// Modifica el evento del filtro para usar la paginación:
-document.getElementById("filtro").addEventListener("keyup", async e => {
-    const q = e.target.value;
-    
-    if (typeof aplicarFiltroPaginacion === 'function') {
-        aplicarFiltroPaginacion(q);
-    } else {
-        // Fallback al filtro original si la paginación no está cargada
-        const { data } = await supabase.from("catalogo_camisas").select("*");
-        const filtrado = data?.filter(
-            x =>
-                x.titulo.toLowerCase().includes(q) ||
-                x.categoria.toLowerCase().includes(q) ||
-                x.id.toLowerCase().includes(q)
-        ) || [];
-        
-        const event = new CustomEvent('catalogo-datos-cargados', { detail: filtrado });
-        window.dispatchEvent(event);
-    }
+async function sincronizar() {
+  await cargarTabla();
+  await reconstruirIndice(camisas);
+}
+
+$("btnAddImage").onclick = () => $("imagenes").click();
+$("imagenes").addEventListener("change", e => {
+  const files = [...e.target.files];
+  e.target.value = "";
+  if (actuales.length + nuevas.length + files.length > 6) return aviso("Máximo 6 imágenes");
+  nuevas.push(...files);
+  pintarImagenes();
+});
+$("filtro").addEventListener("input", e => aplicarFiltroPaginacion(e.target.value));
+
+$("formCamisa").addEventListener("submit", async e => {
+  e.preventDefault();
+  const titulo = $("titulo").value.trim();
+  const categoria = $("categoria").value.trim();
+  if (!titulo || !categoria) return aviso("Completa los campos obligatorios");
+  $("btnGuardar").disabled = true;
+  try {
+    const subidas = await Promise.all(nuevas.map(subirImagen));
+    const datos = {
+      titulo, categoria,
+      precio: Number($("precio").value || 0),
+      descripcion: $("descripcion").value.trim(),
+      imagenes: [...actuales, ...subidas],
+      tallas: [...tallas],
+      colores
+    };
+    if (editandoID) await updateDoc(doc(db, "camisas", editandoID), datos);
+    else await addDoc(collection(db, "camisas"), { ...datos, created_at: serverTimestamp() });
+    await sincronizar();
+    modal.hide();
+    Swal.fire({ icon: "success", title: "Guardado", timer: 1200, showConfirmButton: false });
+  } catch (err) {
+    console.error(err);
+    aviso("Error guardando: " + err.message);
+  } finally {
+    $("btnGuardar").disabled = false;
+  }
 });
 
-// Agrega esta función para recargar la tabla desde otros lugares:
-function recargarTabla() {
-    cargarTabla();
-}
-
-// 👉 cargar tabla SOLO cuando supabase está listo
-window.addEventListener("supabase-ready", () => cargarTabla());
-
-
-// ============================
-//  EDITAR
-// ============================
-async function editar(id) {
-  const { data } = await supabase
-    .from("catalogo_camisas")
-    .select("*")
-    .eq("id", id)
-    .single();
-
-  abrirModalCrear();
-  editandoID = id;
-
-  document.getElementById("modalTitle").textContent = "Editar Camisa";
-
-  document.getElementById("titulo").value = data.titulo;
-  document.getElementById("categoria").value = data.categoria;
-  document.getElementById("precio").value = data.precio;
-  document.getElementById("descripcion").value = data.descripcion || "";
-
-  // --- TALLAS ---
-  tallasSeleccionadas = new Set(data.tallas || []);
-  document.querySelectorAll(".talla").forEach(t => {
-    if (tallasSeleccionadas.has(t.dataset.talla)) t.classList.add("active");
-  });
-
-  // --- COLORES ---
-  coloresSeleccionados = data.colores || [];
-  renderColores();
-
-  // --- IMÁGENES ---
-    imagenesActuales = [...(data.imagenes || [])];
-    imagenesNuevas = [];
-    renderPreview();
-}
-
-
-
-
-
-// ============================
-//  ELIMINAR
-// ============================
-async function eliminar(id) {
-
-  const r = await Swal.fire({
-    title: "¿Eliminar este producto?",
-    icon: "warning",
-    showCancelButton: true,
-    confirmButtonText: "Sí, eliminar"
-  });
-
+// Funciones que usan los onclick del HTML y de la paginación
+window.abrirModalCrear = () => abrir();
+window.editar = id => abrir(camisas.find(c => c.id === id));
+window.agregarCategoria = () => { if (!$("categoria").value.trim()) aviso("Escribe una categoría"); };
+window.addColor = () => {
+  const name = $("colorName").value.trim();
+  if (!name) return aviso("Escribe el nombre del color");
+  if (colores.length >= 6) return aviso("Máximo 6 colores");
+  colores.push({ name, hex: $("colorPicker").value });
+  $("colorName").value = "";
+  pintarColores();
+};
+window.ver = id => {
+  const c = camisas.find(x => x.id === id);
+  $("verTitulo").textContent = c.titulo;
+  $("verCategoria").textContent = c.categoria;
+  $("verPrecio").textContent = Number(c.precio).toFixed(2);
+  $("verDescripcion").textContent = c.descripcion || "";
+  $("verTallas").textContent = (c.tallas || []).join(", ") || "—";
+  $("verImagenes").replaceChildren(...(c.imagenes || []).map(src =>
+    Object.assign(document.createElement("img"), { src, className: "preview-img" })));
+  $("verColores").replaceChildren(...(c.colores || []).map(col => {
+    const d = document.createElement("div");
+    d.className = "color-item";
+    d.title = col.name;
+    d.style.background = col.hex;
+    return d;
+  }));
+  bootstrap.Modal.getOrCreateInstance($("modalVer")).show();
+};
+window.eliminar = async id => {
+  const r = await Swal.fire({ title: "¿Eliminar este producto?", icon: "warning", showCancelButton: true, confirmButtonText: "Sí, eliminar" });
   if (!r.isConfirmed) return;
+  try {
+    await deleteDoc(doc(db, "camisas", id));
+    await sincronizar();
+  } catch (err) {
+    console.error(err);
+    aviso("Error eliminando: " + err.message);
+  }
+};
 
-  const { error } = await supabase
-    .from("catalogo_camisas")
-    .delete()
-    .eq("id", id);
-
-  if (error) return alerta("Error eliminando");
-
-  await Swal.fire({
-    icon: "success",
-    text: "Eliminado correctamente",
-    timer: 1200,
-    showConfirmButton: false
-  });
-
-  cargarTabla();
-}
-
-
-// ============================
-//  FILTRO BÚSQUEDA
-// ============================
-document.getElementById("filtro").addEventListener("keyup", async e => {
-  const q = e.target.value.toLowerCase();
-
-  const { data } = await supabase.from("catalogo_camisas").select("*");
-
-  const filtrado = data.filter(
-    x =>
-      x.titulo.toLowerCase().includes(q) ||
-      x.categoria.toLowerCase().includes(q) ||
-      x.id.toLowerCase().includes(q)
-  );
-
-  const body = document.getElementById("lista");
-  body.innerHTML = "";
-
-  filtrado.forEach(r => {
-    body.innerHTML += `
-      <tr>
-        <td><img src="${r.imagenes?.[0] || ""}" class="producto-img"></td>
-        <td>${r.titulo}</td>
-        <td>${r.categoria}</td>
-        <td>$${r.precio}</td>
-        <td>${r.tallas?.length || 0}</td>
-        <td class="text-end acciones-btn">
-          <button class="btn-accion btn-editar" onclick="editar('${r.id}')">
-            <i class="fas fa-edit"></i>
-          </button>
-          <button class="btn-accion btn-eliminar" onclick="eliminar('${r.id}')">
-            <i class="fas fa-trash"></i>
-          </button>
-        </td>
-      </tr>`;
-  });
-});
-
-
-// ============================
-//  ALERTA SWEETALERT
-// ============================
-function alerta(msg) {
-  Swal.fire({
-    icon: "warning",
-    title: "Aviso",
-    text: msg
-  });
-}
+await protegerPagina("../index.html");
+await cargarTabla();

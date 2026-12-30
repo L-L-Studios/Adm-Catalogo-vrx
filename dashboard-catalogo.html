@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
   <title>Administración Catálogo</title>
-  <link rel="website icon" href="images/website-2.svg">
+  <link rel="website icon" href="../images/website-2.svg">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <link href="https://fonts.cdnfonts.com/css/avenir" rel="stylesheet">
@@ -18,12 +19,10 @@
 
 <body style="font-family: Avenir">
 
-<div class="d-flex">
+  <div class="d-flex">
 
-  <!-- SIDEBAR -->
-  <aside 
-    class="p-3 vh-100 aside-sidebar"
-    style="
+    <!-- SIDEBAR -->
+    <aside class="p-3 vh-100 aside-sidebar" style="
       width:240px;
       background: 
         linear-gradient(
@@ -36,68 +35,67 @@
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
-    "
-  >
-    
-    <img src="images/logo-vrx-vector.svg" class="img-logo-aside" alt="">
+    ">
 
-    <ul class="nav flex-column gap-2">
-      <p class="lbl-as-pendientes">Pedidos nuevos</p>
-      <li>
-        <button class="nav-link text-white btn btn-link text-start active"
-          onclick="cargarVista('pendientes')">
-          <img width="30" height="30" src="https://img.icons8.com/pulsar-color/96/package.png" alt="package"/> Pedidos pendientes
-        </button>
-      </li>
+      <img src="images/logo-vrx-vector.svg" class="img-logo-aside" alt="">
 
-      <li>
-        <button class="nav-link text-white btn btn-link text-start"
-          onclick="cargarVista('completados')">
-          <img width="30" height="30" src="https://img.icons8.com/color/48/order-completed.png" alt="order-completed"/> Pedidos Aprobados
-        </button>
-      </li>
+      <ul class="nav flex-column gap-2">
+        <p class="lbl-as-pendientes">Pedidos nuevos</p>
+        <li>
+          <button class="nav-link text-white btn btn-link text-start active" onclick="cargarVista('pendientes')">
+            <img width="30" height="30" src="https://img.icons8.com/pulsar-color/96/package.png" alt="package" />
+            Pedidos pendientes
+          </button>
+        </li>
 
-      <li>
-        <button class="nav-link text-white btn btn-link text-start"
-          onclick="cargarVista('rechazados')">
-          <img width="30" height="30" src="https://img.icons8.com/color/48/cancel-order.png" alt="cancel-order"/> Pedidos Rechazados
-        </button>
-      </li>
+        <li>
+          <button class="nav-link text-white btn btn-link text-start" onclick="cargarVista('completados')">
+            <img width="30" height="30" src="https://img.icons8.com/color/48/order-completed.png"
+              alt="order-completed" /> Pedidos Aprobados
+          </button>
+        </li>
 
-      <p class="lbl-as-personalizados">Pedidos personalizados</p>
-      <li>
-        <button class="nav-link text-white btn btn-link text-start"
-          onclick="cargarVista('personalizados')">
-          <img width="30" height="30" src="https://img.icons8.com/pulsar-gradient/48/package.png" alt="package"/> Pedidos Personalizados
-        </button>
-      </li>
-      <li>
-        <button class="nav-link text-white btn btn-link text-start"
-          onclick="cargarVista('personalizadosAprobados')">
-          <img width="30" height="30" src="https://img.icons8.com/color/48/checkmark--v1.png" alt="checkmark--v1"/> Aprobados
-        </button>
-      </li>
-      
-      <li>
-        <button class="nav-link text-white btn btn-link text-start"
-          onclick="cargarVista('personalizadosRechazados')">
-          <img width="30" height="30" src="https://img.icons8.com/color/48/cancel-2--v1.png" alt="cancel-2--v1"/> Rechazados
-        </button>
-      </li>
+        <li>
+          <button class="nav-link text-white btn btn-link text-start" onclick="cargarVista('rechazados')">
+            <img width="30" height="30" src="https://img.icons8.com/color/48/cancel-order.png" alt="cancel-order" />
+            Pedidos Rechazados
+          </button>
+        </li>
 
-    </ul>
-  </aside>
+        <p class="lbl-as-personalizados">Pedidos personalizados</p>
+        <li>
+          <button class="nav-link text-white btn btn-link text-start" onclick="cargarVista('personalizados')">
+            <img width="30" height="30" src="https://img.icons8.com/pulsar-gradient/48/package.png" alt="package" />
+            Pedidos Personalizados
+          </button>
+        </li>
+        <li>
+          <button class="nav-link text-white btn btn-link text-start" onclick="cargarVista('personalizadosAprobados')">
+            <img width="30" height="30" src="https://img.icons8.com/color/48/checkmark--v1.png" alt="checkmark--v1" />
+            Aprobados
+          </button>
+        </li>
 
-  <!-- MAIN -->
-  <main class="flex-grow-1 p-4 bg-dashboard">
+        <li>
+          <button class="nav-link text-white btn btn-link text-start" onclick="cargarVista('personalizadosRechazados')">
+            <img width="30" height="30" src="https://img.icons8.com/color/48/cancel-2--v1.png" alt="cancel-2--v1" />
+            Rechazados
+          </button>
+        </li>
 
-    <!-- TOP BAR -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <h4 id="titulo-vista" style="color: #f6fffe;">Dashboard</h4>
+      </ul>
+    </aside>
 
-      <!-- Popup/menu -->
-      <div class="dropdown user-dropdown">
-        <button class="btn  btn-drop-popup" data-bs-toggle="dropdown">
+    <!-- MAIN -->
+    <main class="flex-grow-1 p-4 bg-dashboard">
+
+      <!-- TOP BAR -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 id="titulo-vista" style="color: #f6fffe;">Dashboard</h4>
+
+        <!-- Popup/menu -->
+        <div class="dropdown user-dropdown">
+          <button class="btn  btn-drop-popup" data-bs-toggle="dropdown">
 
             <i class="ph ph-user-circle"></i>
             <span id="admin-name"></span>
@@ -105,134 +103,134 @@
             <!-- ícono de flecha -->
             <i class="ph ph-caret-down caret-icon"></i>
 
-        </button>
+          </button>
 
-        <ul class="dropdown-menu dropdown-menu-end user-menu">
-          <li class="menu-header"><span>Opciones</span></li>
+          <ul class="dropdown-menu dropdown-menu-end user-menu">
+            <li class="menu-header"><span>Opciones</span></li>
 
-          <li>
-            <button class="dropdown-item"
-              onclick="window.location.href='dashboard/crear-catalogo.html'">
-              Crear catálogo
-            </button>
-          </li>
+            <li>
+              <button class="dropdown-item" onclick="window.location.href='dashboard/crear-catalogo.html'">
+                Crear catálogo
+              </button>
+            </li>
 
-          <li><hr class="dropdown-divider"></li>
+            <li>
+              <hr class="dropdown-divider">
+            </li>
 
-          <li>
-            <button class="dropdown-item logout" onclick="logout()">
-              Cerrar sesión
-            </button>
-          </li>
-        </ul>
-      </div>
-      
-    </div>
+            <li>
+              <button class="dropdown-item logout" onclick="logout()">
+                Cerrar sesión
+              </button>
+            </li>
+          </ul>
+        </div>
 
-    <!-- CONTENIDO -->
-    <div id="contenido"></div>
-
-    <!-- BOTON back to top -->
-    <a id="scroll-up" class="scroll-up" href="#">
-      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M0 0h24v24H0z" fill="none"></path>
-        <path fill="rgba(255,255,255,1)" d="M11.9997 10.8284L7.04996 15.7782L5.63574 14.364L11.9997 8L18.3637 14.364L16.9495 15.7782L11.9997 10.8284Z">
-        </path>
-      </svg>
-    </a>
-
-  </main>
-</div>
-
-
-<div class="modal fade" id="modalPedido" tabindex="-1">
-  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Detalle del pedido</h5>
-        <button class="btn-close" data-bs-dismiss="modal"></button>
       </div>
 
-      <div class="modal-body">
-        <div id="pedido-info" class="mb-3"></div>
-        <div id="pedido-camisas" class="row g-3"></div>
-      </div>
+      <!-- CONTENIDO -->
+      <div id="contenido"></div>
 
-      <div class="modal-footer">
-        <button class="btn btn-secondary" data-bs-dismiss="modal">
-          Cerrar
-        </button>
+      <!-- BOTON back to top -->
+      <a id="scroll-up" class="scroll-up" href="#">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M0 0h24v24H0z" fill="none"></path>
+          <path fill="rgba(255,255,255,1)"
+            d="M11.9997 10.8284L7.04996 15.7782L5.63574 14.364L11.9997 8L18.3637 14.364L16.9495 15.7782L11.9997 10.8284Z">
+          </path>
+        </svg>
+      </a>
+
+    </main>
+  </div>
+
+
+  <div class="modal fade" id="modalPedido" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Detalle del pedido</h5>
+          <button class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body">
+          <div id="pedido-info" class="mb-3"></div>
+          <div id="pedido-camisas" class="row g-3"></div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">
+            Cerrar
+          </button>
+        </div>
       </div>
     </div>
   </div>
-</div>
 
 
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-<script src="js/supabase.js"></script>
-<!-- IMPORTANTE: dash-modal.js DEBE cargarse ANTES de dashboard.js -->
-<script src="js-dashboard/dash-modal.js"></script>
-<script src="js/dashboard.js"></script>
+  <script type="module" src="js/dashboard.js"></script>
 
-<!-- ICONO DEL POPUP ARRIBA ABAJO -->
-<script>
-  document.addEventListener("shown.bs.dropdown", e => {
-    e.target.querySelector(".caret-icon").classList
-      .replace("ph-caret-down", "ph-caret-up");
-  });
-
-  document.addEventListener("hidden.bs.dropdown", e => {
-    e.target.querySelector(".caret-icon").classList
-      .replace("ph-caret-up", "ph-caret-down");
-  });
-</script>
-
-<!-- ICONO BACK TO TOP -->
-<script>
-  const scrollBtn = document.getElementById("scroll-up");
-
-  // Mostrar cuando se baja
-  window.addEventListener("scroll", () => {
-    if (window.scrollY > 200) {
-      scrollBtn.classList.add("show");
-    } else {
-      scrollBtn.classList.remove("show");
-    }
-  });
-
-  // Ir arriba
-  scrollBtn.addEventListener("click", (e) => {
-    e.preventDefault();
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
+  <!-- ICONO DEL POPUP ARRIBA ABAJO -->
+  <script>
+    document.addEventListener("shown.bs.dropdown", e => {
+      e.target.querySelector(".caret-icon").classList
+        .replace("ph-caret-down", "ph-caret-up");
     });
-  });
-</script>
 
-<!-- DEBUG: Verificar funciones globales -->
-<script>
-  // Verificar que las funciones están disponibles
-  setTimeout(() => {
-    console.log("=== DEBUG: Funciones globales ===");
-    console.log("verPedido:", typeof verPedido);
-    console.log("rechazarPedido:", typeof rechazarPedido);
-    console.log("mostrarFormularioAprobacion:", typeof mostrarFormularioAprobacion);
-    console.log("cargarVista:", typeof cargarVista);
-    console.log("==============================");
-    
-    // Si alguna función falta, recargar dash-modal.js
-    if (typeof verPedido === 'undefined' || typeof rechazarPedido === 'undefined') {
-      console.warn("Faltan funciones globales, recargando dash-modal.js");
-      const script = document.createElement('script');
-      script.src = 'js-dashboard/dash-modal.js?v=' + Date.now();
-      document.head.appendChild(script);
-    }
-  }, 1000);
-</script>
+    document.addEventListener("hidden.bs.dropdown", e => {
+      e.target.querySelector(".caret-icon").classList
+        .replace("ph-caret-up", "ph-caret-down");
+    });
+  </script>
+
+  <!-- ICONO BACK TO TOP -->
+  <script>
+    const scrollBtn = document.getElementById("scroll-up");
+
+    // Mostrar cuando se baja
+    window.addEventListener("scroll", () => {
+      if (window.scrollY > 200) {
+        scrollBtn.classList.add("show");
+      } else {
+        scrollBtn.classList.remove("show");
+      }
+    });
+
+    // Ir arriba
+    scrollBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+    });
+  </script>
+
+  <!-- DEBUG: Verificar funciones globales -->
+  <script>
+    // Verificar que las funciones están disponibles
+    setTimeout(() => {
+      console.log("=== DEBUG: Funciones globales ===");
+      console.log("verPedido:", typeof verPedido);
+      console.log("rechazarPedido:", typeof rechazarPedido);
+      console.log("mostrarFormularioAprobacion:", typeof mostrarFormularioAprobacion);
+      console.log("cargarVista:", typeof cargarVista);
+      console.log("==============================");
+
+      // Si alguna función falta, recargar dash-modal.js
+      if (typeof verPedido === 'undefined' || typeof rechazarPedido === 'undefined') {
+        console.warn("Faltan funciones globales, recargando dash-modal.js");
+        const script = document.createElement('script');
+        script.src = 'js-dashboard/dash-modal.js?v=' + Date.now();
+        document.head.appendChild(script);
+      }
+    }, 1000);
+  </script>
 
 </body>
+
 </html>
